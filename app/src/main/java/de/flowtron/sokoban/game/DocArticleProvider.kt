@@ -1,7 +1,9 @@
 package de.flowtron.sokoban.game
 import android.content.Context
 import android.content.res.AssetManager
+import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.FileNotFoundException
 import java.io.InputStream
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -19,7 +21,11 @@ class DocArticleProvider @Inject constructor(
     }
 
     private fun pGetArticle(assetManager: AssetManager, name: String, lang: String) : String {
-        val articleAssetPath = "${DOC_ASSET_DIR}/${lang}/${name}.${DOC_EXTENSION}"
+        val fullExtension = ".${DOC_EXTENSION}"
+        val hasDocExtension = name.endsWith(fullExtension)
+        val suffix = if(hasDocExtension) "" else fullExtension
+        val articleAssetPath = "$DOC_ASSET_DIR/$lang/$name$suffix"
+        Log.d("DocArticleProvider", "pGetArticle($name, $lang) => $hasDocExtension, $suffix, $articleAssetPath")
         val docArticle = loadTextData(articleAssetPath, assetManager)
         return docArticle
     }
@@ -49,25 +55,31 @@ class DocArticleProvider @Inject constructor(
         }
     }
 
-    private fun loadTextData(fileName: String, assetManager: AssetManager): String {
+    private fun loadTextData(assetPath: String, assetManager: AssetManager): String {
+        Log.d("DocArticleProvider", "loadTextData [$assetPath]")
         return try {
-            val fullExtension = ".${DOC_EXTENSION}"
-            val useFileName = if(fileName.endsWith(fullExtension)) {
-                fileName.removeSuffix(fullExtension)
-            }else{
-                fileName
-            }
+//            val fullExtension = ".${DOC_EXTENSION}"
+//            val useFileName = if(assetPath.endsWith(fullExtension)) {
+//                assetPath.removeSuffix(fullExtension)
+//            }else{
+//                assetPath
+//            }
             assetManager
-                .open(useFileName)
+                .open(assetPath) // assetPath // useFileName
                 .bufferedReader(Charsets.UTF_8)
                 .use {
                     it.readText()
                 }
+        } catch(_: FileNotFoundException ) {
+            Log.e("DocArticleProvider", "File Not Found [$assetPath]")
+            ""
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.e("DocArticleProvider", "Exception for [$assetPath]\n${e.stackTrace}")
+            //e.printStackTrace()
             ""
         }
     }
+
 
     fun getAllArticles(lang: String = "en"): List<String> {
         val assetReader = AssetReader(context)

@@ -1,7 +1,7 @@
 package de.flowtron.sokoban.ui.screens
 
-import android.content.Context
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,22 +28,28 @@ import androidx.navigation.compose.rememberNavController
 import de.flowtron.sokoban.AppDestinations.ROUTE_HELP
 import de.flowtron.sokoban.R
 import de.flowtron.sokoban.game.DocArticleProvider
+import de.flowtron.sokoban.ui.screens.DocArticles.ERRORS
+import de.flowtron.sokoban.ui.screens.DocArticles.INDEX
+import de.flowtron.sokoban.ui.screens.DocArticles.INTRO
+import de.flowtron.sokoban.ui.screens.DocArticles.SOLUTIONS
+import de.flowtron.sokoban.ui.screens.DocArticles.TACTICS
+
+enum class DocArticles(val articleTitle: String, @StringRes val textId: Int) {
+    INDEX("index", R.string.doc_article_index),
+    INTRO("001", R.string.doc_article_intro),
+    ERRORS("002", R.string.doc_article_errors),
+    TACTICS("003", R.string.doc_article_tactics),
+    SOLUTIONS("004", R.string.doc_article_solutions)
+}
 
 @Composable
 fun DocScreen(
-    //context: Context,
-    docArticleProvider: DocArticleProvider?,
+    //docArticleProvider: DocArticleProvider?,
     languageCode: String,
-    articles: List<String>,
+    articles: List<DocArticles>, // List<String>,
     modifier: Modifier = Modifier,
     navController: androidx.navigation.NavHostController = rememberNavController(),
 ) {
-    /*
-    if(articles.isEmpty()){
-        articles = getAllArticles()
-    }
-    */
-    //val articles = docArticleProvider.getAllArticles()
     Box(modifier = modifier
         .fillMaxSize()
         .padding(0.dp)
@@ -56,10 +62,10 @@ fun DocScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(modifier = Modifier.height(8.dp))
-            //Text(text = R.string.doc_articles_title.toString(), fontWeight = FontWeight.Bold)
             Text(text = stringResource(R.string.doc_articles_title), fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.height(8.dp))
-            articles.forEachIndexed { idx, articleTitle ->
+            //articles.sortedBy { it.ordinal }
+            articles.forEachIndexed { idx, docArticle ->
                 Box(
                     Modifier
                         .padding(
@@ -84,19 +90,18 @@ fun DocScreen(
                         Column() {
                             Button(
                                 onClick = {
-                                    Log.d("DocScreen", "clicked on '$articleTitle'")
+                                    Log.d("DocScreen", "clicked on ${docArticle.ordinal}:'${docArticle.articleTitle}'")
 
-                                    navController.navigate("$ROUTE_HELP/${languageCode}/${articleTitle}") {
+                                    navController.navigate("$ROUTE_HELP/${languageCode}/${docArticle.articleTitle}") {
                                         //popUpTo(navController.graph.findStartDestination().id) { inclusive = true } // in question
                                         launchSingleTop = true
                                         restoreState = true
                                     }
-
-                                     /**/
                                 }
                             ) {
+                                val useAsTitle = usableTitle(docArticle.articleTitle) ?: docArticle.articleTitle
                                 Text(
-                                    text = articleTitle,
+                                    text = useAsTitle,
                                     fontSize = 24.sp,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.fillMaxWidth(),
@@ -119,19 +124,29 @@ fun DocScreen(
 }
 
 @Composable
+private fun usableTitle(articleTitle: String) : String? {
+    //val title = articleTitle.removeSuffix(".md")
+    val article = DocArticles.entries.find { it.articleTitle == articleTitle }
+    //return article?.articleTitle
+    return if(article!=null) stringResource(article.textId) else null
+}
+
+@Composable
 fun DocScreen(
     docArticleProvider: DocArticleProvider,
     languageCode: String,
     modifier: Modifier = Modifier,
     navController: androidx.navigation.NavHostController = rememberNavController(),
 ) {
-    DocScreen(docArticleProvider, languageCode, docArticleProvider.getAllArticles(), modifier, navController)
+    //docArticleProvider,
+    //docArticleProvider.getAllArticles()
+    DocScreen(languageCode, DocArticles.entries, modifier, navController)
 }
 
 @Preview(showBackground = true)
 @Composable
 fun DocScreenPreview() {
-    val previewArticles : List<String> = listOf(
+    /*val previewArticles : List<String> = listOf(
         "item 1",
         "item 2",
         "tutorial 1",
@@ -147,9 +162,14 @@ fun DocScreenPreview() {
         "item item item",
         "whatever",
         "1",
+    )*/
+    val previewArticles : List<DocArticles> = listOf(
+        INDEX, INTRO, ERRORS, TACTICS, SOLUTIONS,
+        INDEX, INTRO, ERRORS, TACTICS, SOLUTIONS,
+        ERRORS, INTRO, INDEX, SOLUTIONS, TACTICS, TACTICS, TACTICS,
     )
     DocScreen(
-        docArticleProvider = null,//DocArticleProvider(),
+        //docArticleProvider = null,//DocArticleProvider(),
         languageCode = "en", //"fa" of "fa_KE"
         articles = previewArticles,
         modifier = Modifier, // Modifier.fillMaxWidth()
