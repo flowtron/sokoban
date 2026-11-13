@@ -19,7 +19,9 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.flowtron.sokoban.R
 import de.flowtron.sokoban.game.Cell
 import de.flowtron.sokoban.game.isPlayer
 import de.flowtron.sokoban.room.RoomHolder
@@ -54,6 +56,7 @@ fun VisualDataRender(stateFlowHolder: StateFlowHolder, roomHolder: RoomHolder, g
         }
         // this is actually a required reassignment, but it seems very clunky!
         val innerCoordinates = requireNotNull(currentCoordinates)
+        // FIXME: one run had currentOffset == NULL … this should be easily fixable, no?
         val innerOffset = requireNotNull(currentOffset)
 
         // we see the square region of scale/2 +/- curCoordinates
@@ -64,16 +67,13 @@ fun VisualDataRender(stateFlowHolder: StateFlowHolder, roomHolder: RoomHolder, g
         val xRange = (currentX - halfScale)..(currentX + halfScale)
         val yRange = (currentY - halfScale)..(currentY + halfScale)
 
-        // 2025 seems required workaround for something that works but is marked as broken :-(
-        // 2026 trying w/o
-        //@SuppressLint("UnusedBoxWithConstraintsScope")
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val solutionMovementState =
                 stateFlowHolder.movementSolutionStateFlow.movementSolution.collectAsStateWithLifecycle()
             val showingSolutionTool = (currentGameTool == InteractionMode.SOLUTION_CONTROLS)
             val showingSolutionWithMoves = showingSolutionTool && solutionMovementState.value.data.isNotEmpty()
             if(showingSolutionTool && !showingSolutionWithMoves) {
-                Text("Map Will Be MARKED\nOnce You Step Into The Solution\nMovement History")
+                Text(stringResource(R.string.puzzle_marked_helped))
             }else{
                 val density = LocalDensity.current
                 val viewWidthDp = with(density) { constraints.maxWidth.toDp() }

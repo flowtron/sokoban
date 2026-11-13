@@ -220,6 +220,18 @@ fun RenderFinishDialog(
                         OutlinedButton(
                             onClick = {
                                 gameViewModel.viewModelScope.safeLaunch {
+                                    Log.d("GameScreen", "onclick for RESTART PUZZLE")
+                                    // TODO
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(stringResource(de.flowtron.sokoban.R.string.restart_puzzle))
+                        }
+
+                        OutlinedButton(
+                            onClick = {
+                                gameViewModel.viewModelScope.safeLaunch {
                                     Log.d("GameScreen", "onclick for PICK PUZZLE")
                                     navController.navigate(ROUTE_PUZZLES) {
                                         popUpTo(navController.graph.findStartDestination().id) {
@@ -235,7 +247,7 @@ fun RenderFinishDialog(
                             Text(stringResource(de.flowtron.sokoban.R.string.pick_puzzle))
                         }
 
-                        TextButton(
+                        OutlinedButton(
                             onClick = {
                                 Log.d("GameScreen", "onclick for NEXT PUZZLE")
                                 gameViewModel.viewModelScope.safeLaunch {
@@ -244,10 +256,11 @@ fun RenderFinishDialog(
 
                                     if(nextLevel != null) {
                                         //gotoRoute += "/${nextLevel.combo}/${nextLevel.world}/${nextLevel.id}"
-                                        gotoRoute += "/$nextLevel.id"
+                                        gotoRoute += "/${nextLevel.id}"
                                     }
 
                                     Log.d("GameScreen", "gotoRoute = '$gotoRoute'")
+                                    // FIXME maybe we need to tweak some stateFlow here
                                     navController.navigate(gotoRoute) {
                                         popUpTo(navController.graph.findStartDestination().id) {
                                             inclusive = true
@@ -407,15 +420,17 @@ fun RenderGameScreen(
                     +1
                 )
             },
-            onDeleteHistory = {
-                gameViewModel.viewModelScope.safeLaunch {
-                    gameViewModel.updateRoomLevel(done = false, history = MovementHistory(emptyList()), deleteHistory = true) // help should stay
-                    Log.i("GameScreen", "History deleted")
-                    stateFlowHolder.mapFinishedStateFlow.setMapFinished(false)
-                    stateFlowHolder.gameToolStateFlow.setGameTool(InteractionMode.MAIN_CONTROLS)
-                }
-            },
+            onDeleteHistory = { restartPuzzle(gameViewModel, stateFlowHolder) },
         )
+    }
+}
+
+fun restartPuzzle(gameViewModel: GameViewModel, stateFlowHolder: StateFlowHolder) {
+    gameViewModel.viewModelScope.safeLaunch {
+        gameViewModel.updateRoomLevel(done = false, history = MovementHistory(emptyList()), deleteHistory = true) // help *must* stay
+        Log.i("GameScreen", "History deleted")
+        stateFlowHolder.mapFinishedStateFlow.setMapFinished(false)
+        stateFlowHolder.gameToolStateFlow.setGameTool(InteractionMode.MAIN_CONTROLS)
     }
 }
 

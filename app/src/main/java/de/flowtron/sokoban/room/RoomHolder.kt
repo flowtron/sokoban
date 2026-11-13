@@ -112,6 +112,10 @@ class RoomHolder @Inject constructor(
         }
     }
 
+    suspend fun getLevelById(levelId: Int) : RoomLevel? {
+        return roomLevelDao.getLevelById(levelId)
+    }
+
     suspend fun getNextLevel() : RoomLevel? {
         var rLevel : RoomLevel? = null
         val config = currentRoomStatus ?: roomStatusDao.getConfigurationSnapshot()
@@ -121,15 +125,17 @@ class RoomHolder @Inject constructor(
             if(config.lastLevelId != null){
                 val curLevel = roomLevelDao.getLevelById(config.lastLevelId)
                 if(curLevel != null){
-                    Log.d("RoomHolder", "curLevel = [${curLevel.combo},${curLevel.world}]")
+                    Log.d("RoomHolder", "curLevel = [${curLevel.combo},${curLevel.world},${curLevel.level} (${curLevel.id})]")
                     val curCombo = curLevel.combo
                     val curWorld = curLevel.world
-                    // the nextLevel ID 'should be' one up .. is a bit of a cheat/hack/poor mans solution
+                    // TODO FIXME
+                    // the nextLevel ID 'should be' one up …
+                    // is a bit of a cheat/hack/poor-mans solution …
                     // but it should work reliably enough
                     requireNotNull(curCombo)
                     requireNotNull(curWorld)
                     val nextLevel = roomLevelDao.getNextLevel(curCombo, curWorld, config.lastLevelId + 1L)
-                    Log.d("RoomHolder", nextLevel.toString())
+                    Log.d("RoomHolder", "nextLevel = ${nextLevel.toString()}")
                     if(nextLevel != null) {
                         rLevel = nextLevel
                     }

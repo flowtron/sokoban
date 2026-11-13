@@ -172,7 +172,7 @@ fun HistoryControls(
     var showDialog by remember { mutableStateOf(false) }
 
     Column {
-        // SINGLE STEPS
+        // SINGLE STEPS & DELETE
         Row(
             modifier = Modifier.interactionModifier(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -238,6 +238,7 @@ fun HistoryControls(
         }
     }
 
+    // confirm DELETE
     if (showDialog) {
         AreYouSureDialog(
             onDismissRequest = { showDialog = false },

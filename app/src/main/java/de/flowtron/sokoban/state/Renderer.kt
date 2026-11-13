@@ -8,7 +8,7 @@ enum class Renderer {
 }
 
 /*
-// actually .. we have a catch-all extension function for this and any other enum!
+// actually … we have a catch-all extension function for this and any other enum!
 fun Renderer.next() : Renderer {
     val allValues = Renderer.entries
     val nextIndex = (this.ordinal + 1) % allValues.size

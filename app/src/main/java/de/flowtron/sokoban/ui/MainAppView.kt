@@ -49,6 +49,7 @@ import de.flowtron.sokoban.game.LevelProgress
 import de.flowtron.sokoban.room.RoomHolder
 import de.flowtron.sokoban.room.RoomLevel
 import de.flowtron.sokoban.safeLaunch
+import de.flowtron.sokoban.state.GameDataInfo
 import de.flowtron.sokoban.state.StateFlowHolder
 import de.flowtron.sokoban.ui.models.GameViewModel
 import de.flowtron.sokoban.ui.models.LevelsViewModel
@@ -184,7 +185,7 @@ fun MainAppView(
                 )
             }
 
-            composable(route = ROUTE_SETTINGS) { SettingsScreen(stateFlowHolder = stateFlowHolder) }
+            composable(route = ROUTE_SETTINGS) { SettingsScreen(context = context, stateFlowHolder = stateFlowHolder) }
             composable(route = ROUTE_GAME) {
                 // maybe not needed, self-evident toast and renavigate! // toastHandler,
                 AlwaysNeedSelectedLevel(navController)
@@ -194,7 +195,21 @@ fun MainAppView(
                 arguments = listOf(navArgument("levelId") { type = NavType.LongType })
             ) { backstackEntry ->
                 // not seen when the LastPuzzle is opened
-                Log.i("MainAppView", "going to GAME ${backstackEntry.arguments?.getLong("levelId")}")
+                val levelId = backstackEntry.arguments?.getLong("levelId")
+                Log.i("MainAppView", "going to GAME $levelId")
+
+                if(levelId != null && levelId!=currentGameDataInfo.value?.id){
+                    //stateFlowHolder.gameDataInfoStateFlow.setGameDataInfo(GameDataInfo(id=levelId))
+                    LaunchedEffect(Unit) {
+                        levelsViewModel.startPuzzle(
+                            stateFlowHolder,
+                            levelId,
+                            roomHolder,
+                            navController,
+                        )
+                    }
+                }
+
                 ShowGameScreen(
                     backstackEntry,
                     gameViewModel,
@@ -205,6 +220,7 @@ fun MainAppView(
                     roomHolder,
                 )
             }
+            // CAVEAT EMPTOR: the following placement makes no difference … now back to EXPLICIT-then-GENERIC
             composable(
                 route = "${ROUTE_HELP}/{articleLang}/{articleName}",
                 arguments = listOf(
@@ -212,18 +228,19 @@ fun MainAppView(
                     navArgument("articleName") { type = NavType.StringType }
                 )
             ) { backStackEntry ->
-                Log.d("MainAppView", "backStackEntry{ ${backStackEntry.destination} | ${backStackEntry.arguments} }")
-
+                //Log.d("MainAppView", "backStackEntry{ ${backStackEntry.destination} | ${backStackEntry.arguments} }")
+                Log.d("MainAppView", "backStackEntry{ HELP | ${backStackEntry.arguments?.keySet()} }")
                 val articleLang = backStackEntry.arguments?.getString("articleLang") ?: "en"
                 val articleName = backStackEntry.arguments?.getString("articleName") ?: DocArticleProvider.DOC_FAILSAFE
                 Log.d("MainAppView", "composing HELP:$articleLang:$articleName …")
 
-                ShowDocArticleScreen(backStackEntry, assetManager, docArticleProvider, navController)
+                ShowDocArticleScreen(context, backStackEntry, assetManager, docArticleProvider, navController, toastHandler)
             }
             composable(
                 route = ROUTE_HELP
             ) { backStackEntry ->
-                Log.d("MainAppView", "backStackEntry{ ${backStackEntry.destination} | ${backStackEntry.arguments} }")
+                //Log.d("MainAppView", "backStackEntry{ ${backStackEntry.destination} | ${backStackEntry.arguments} }")
+                Log.d("MainAppView", "backStackEntry{ HELP }")
 
                 val languageCode = LocaleListCompat.getDefault()[0]?.language ?: "en"
                 DocScreen(/*context,*/ docArticleProvider, languageCode, Modifier, navController)
@@ -231,8 +248,10 @@ fun MainAppView(
 
             // fail-safe fallback – MUST BE last
             composable("{*path}") {
+                Log.d("MainAppView", "FALLBACK ROUTE")
                 navController.navigate(ROUTE_HELP) {
-                    //popUpTo(navController.graph.findStartDestination().id) { inclusive = true } // in question
+                    //popUpTo(navController.graph.findStartDestination().id) { inclusive = true } // required to eliminate any articleLang/articleName remnants
+                    popUpTo(ROUTE_HELP) { inclusive = true }
                     launchSingleTop = true
                     restoreState = true
                 }
@@ -270,15 +289,30 @@ private fun ShowGameScreen(
 
 @Composable
 private fun ShowDocArticleScreen(
+    context: Context,
     backstackEntry: NavBackStackEntry,
     assetManager: AssetManager,
     docArticleProvider: DocArticleProvider,
     navController: NavController,
+    toastHandler: ToastHandler,
 ) {
     val passedArticleLang = backstackEntry.arguments?.getString("articleLang") ?: "en"
     val passedArticleName = backstackEntry.arguments?.getString("articleName") ?: DocArticleProvider.DOC_FAILSAFE
     val articleText = docArticleProvider.getArticle (assetManager, name = passedArticleName, lang = passedArticleLang)
-    DocArticle( markdownContent = articleText, language = passedArticleLang, navController = navController)
+    if(articleText.isNotEmpty()){
+        DocArticle( context, markdownContent = articleText, language = passedArticleLang, navController = navController, toastHandler)
+    }else{
+        LaunchedEffect(Unit) {
+            toastHandler.showToast("Error: Article missing. Please select a documentation article.")
+            navController.navigate(ROUTE_HELP) {
+                popUpTo(navController.graph.findStartDestination().id) {
+                    inclusive = true
+                } // required to eliminate remnants of arguments
+                //launchSingleTop = true
+                //restoreState = true
+            }
+        }
+    }
 }
 
 @Composable
@@ -298,6 +332,8 @@ private fun LaunchNavigateToLevelsScreen(
         }
     }
 }
+
+
 
 @Composable
 private fun AlwaysNeedSelectedLevel(
@@ -364,6 +400,7 @@ private fun onNavItemClick(
     coroutineScope: CoroutineScope
 ): () -> Unit = {
     //val coroutineScope = rememberCoroutineScope()
+    Log.d("MainAppView", "onNavItemClick [${item.label}]")
     if (isEnabled) {
         val usableRoute = if (isGameRoute && selectedLevel !== null) {
             "${ROUTE_GAME}/$selectedLevel" // FIXME? combo/world/puzzle should be the path
@@ -381,7 +418,8 @@ private fun onNavItemClick(
         Log.i("MainAppView", "usable route is '$usableRoute'")
         navController.navigate(usableRoute) {
             popUpTo(navController.graph.findStartDestination().id) {
-                saveState = true // all others have inclusive = true here
+                //saveState = true // all others have inclusive = true here
+                inclusive = true
             }
             launchSingleTop = true
             restoreState = true

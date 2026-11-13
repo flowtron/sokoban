@@ -42,6 +42,7 @@ import androidx.core.content.ContextCompat.getString
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import de.flowtron.sokoban.AppDestinations.ROUTE_GAME
 import de.flowtron.sokoban.R
@@ -53,14 +54,6 @@ import de.flowtron.sokoban.state.StateFlowHolder
 import de.flowtron.sokoban.ui.models.LevelsViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.coroutineScope
-
-/*
-
-    val configuration = LocalConfiguration.current
-    val screenHeight = configuration.screenHeightDp.dp
-    val screenWidth = configuration.screenWidthDp.dp
-
- */
 
 @Composable
 fun LevelsScreen(
@@ -328,20 +321,13 @@ fun levelButtonClick(level: RoomLevel, combo: String, world: String, levelsViewM
             "that level is already in progress"
         )
     } else {
-        stateFlowHolder.coordinatesStateFlow.setCoordinates(null)
-        coroutineScope.safeLaunch {
-            requireNotNull(requestedGameDataInfo.id)
-            roomHolder.setCurrentLevel(requestedGameDataInfo.id.toInt())
-        }
-
-        navController.navigate("$ROUTE_GAME/${requestedGameDataInfo.id}") {
-            popUpTo(navController.graph.findStartDestination().id) {
-                inclusive = true
-            } // in question
-            launchSingleTop = true
-            restoreState = true
-        }
-
-        levelsViewModel.loadLevel(requestedGameDataInfo)
+        levelsViewModel.startPuzzle(
+            stateFlowHolder,
+            coroutineScope,
+            requestedGameDataInfo,
+            roomHolder,
+            navController
+        )
     }
 }
+

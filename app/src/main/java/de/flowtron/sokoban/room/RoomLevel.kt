@@ -2,6 +2,7 @@ package de.flowtron.sokoban.room
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import de.flowtron.sokoban.state.GameDataInfo
 
 @Entity(tableName = "level")
 data class RoomLevel(
@@ -17,3 +18,15 @@ data class RoomLevel(
 
     val history: String? = null,
 )
+
+fun RoomLevel.toGameDataInfo(): GameDataInfo {
+    requireNotNull(this.world)
+    requireNotNull(this.combo)
+    requireNotNull(this.level)
+    return GameDataInfo(
+        id = this.id,
+        world = this.world,
+        combo = this.combo,
+        level = this.level,
+    )
+}
