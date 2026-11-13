@@ -1,12 +1,12 @@
 # Hilfe zu Sokoban
 
 Sokoban ist ein Puzzle-Spiel. Du bist eine Lager-Fachkraft. 
-Du kannst Kisten schieben, nicht ziehen. 
-Kisten haben Ziele. Wenn alle Ziele befüllt wurden ist das Puzzle gelöst. 
+Du kannst Kisten schieben, _nicht_ ziehen. 
+Kisten haben Ziele. Wenn alle Ziele befüllt wurden, ist das Puzzle gelöst. 
 
 # Erklärungen
 
-**FYI** – Diese Texte sind noch auf der *TODO Liste*! ;-)
+*Caveat Emptor*: Diese Texte sind noch _im Entstehen_! ;-)
 
 - [Einstieg](001.md)
 - Fehler

@@ -11,6 +11,21 @@
     <string name="levels_show_done">show done</string>
     <string name="levels_hide_done">hide done</string>
     <string name="pick_puzzle">pick a puzzle</string>
+    <string name="restart_puzzle">restart puzzle</string>
     <string name="levels_next">next puzzle</string>
     <string name="success">Success!</string>
+    <string name="puzzle_marked_helped">Puzzle will be MARKED\nonce you step into the solution\nmovement history!</string>
+    <string name="build_details">Version Details</string>
+    <string name="build_time_format_pattern">MMM dd yyyy (HH:mm)</string>
+    <string name="drag_sensitivity">Drag Sensitivity</string>
+    <string name="movement_style">Movement style</string>
+    <string name="movement_style_swipe">swipe</string>
+    <string name="movement_style_button">click</string>
+    <string name="failure_to_launch_browser">Failure to launch browser.</string>
+    <string name="doc_article_index">Help</string>
+    <string name="doc_article_intro">Introduction</string>
+    <string name="doc_article_errors">Errors</string>
+    <string name="doc_article_tactics">Tactics</string>
+    <string name="doc_article_solutions">Solutions</string>
+
 </resources>

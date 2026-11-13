@@ -12,6 +12,20 @@
     <string name="levels_show_done">Fertige zeigen</string>
     <string name="levels_hide_done">Fertige ausblenden</string>
     <string name="pick_puzzle">Wähle Puzzle</string>
+    <string name="restart_puzzle">Puzzle zurücksetzen</string>
     <string name="levels_next">Nächstes Puzzle</string>
     <string name="success">Erfolg!</string>
+    <string name="puzzle_marked_helped">Puzzle wird MARKIERT\nsobald Sie in the Lösung\nsich vorwärts bewegen!</string>
+    <string name="build_details">Versions Details</string>
+    <string name="build_time_format_pattern">dd.MM.yyyy (HH:mm)</string>
+    <string name="drag_sensitivity">Wisch-Wiederhol-Wert</string>
+    <string name="movement_style">Bewegungsstil</string>
+    <string name="movement_style_swipe">wischen</string>
+    <string name="movement_style_button">klicken</string>
+    <string name="failure_to_launch_browser">Fehler beim Browser-Start</string>
+    <string name="doc_article_index">Hilfe</string>
+    <string name="doc_article_intro">Einstieg</string>
+    <string name="doc_article_errors">Fehler</string>
+    <string name="doc_article_tactics">Taktiken</string>
+    <string name="doc_article_solutions">Lösungen</string>
 </resources>

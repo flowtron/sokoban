@@ -1,4 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 plugins {
     alias(libs.plugins.android.application)
@@ -20,7 +22,7 @@ android {
     // TODO: proper versioning .. for now we do it manually
     // manual versioning
     val versionBase = "1.0.0" // base version we are working on
-    val buildCounter = 12 // build counter
+    val buildCounter = 13 // build counter
 
     defaultConfig {
         applicationId = "de.flowtron.sokoban"
@@ -29,17 +31,16 @@ android {
         targetSdk = 36
 
         val versionGateway = "beta"
-        //val gatewayOffsets = mapOf("alpha" to 0,"beta" to 10, )
-        //versionCode = buildCounter - gatewayOffsets.getOrDefault(versionGateway, 0) // code begins at 1 for each new range …
         versionCode = buildCounter
-        versionName = "${versionBase}-${versionGateway}-${versionCode}" // e.g. "12.2.34-epsilon-803"
+        versionName = "${versionBase}-${versionGateway}-${versionCode}" // e.g. "12.34.56-fun-987"
 
         buildConfigField("String", "VERSION_NAME", "\"$versionName\"")
 
-        buildConfigField(   "int",  "BUILD_COUNT", buildCounter.toString())
-        buildConfigField("int", "VERSION_CODE", versionCode.toString()) // are we using this in a way that could lead to misinterpretations and/or problems?
+        buildConfigField("int",  "BUILD_COUNT", buildCounter.toString())
+        buildConfigField("int", "VERSION_CODE", versionCode.toString())
 
-        buildConfigField("String",   "BUILD_DATE", "\"${System.currentTimeMillis()}\"")
+        buildConfigField("String",   "BUILD_TIME", "\"${System.currentTimeMillis()}\"")
+        buildConfigField("String",   "BUILD_DATE", "\"${getDateStamp()}\"")
         buildConfigField("String",   "BUILD_TYPE", "\"DEVELOPMENT\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -103,4 +104,11 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+}
+
+
+fun getDateStamp() : String {
+    val now = LocalDateTime.now()
+    val fmt = DateTimeFormatter.ofPattern("yyyyMMdd:HHmm")
+    return now.format(fmt)
 }
