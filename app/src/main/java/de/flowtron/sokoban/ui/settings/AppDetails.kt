@@ -10,20 +10,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.Start
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight.Companion.Bold
 //import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import de.flowtron.sokoban.state.StateFlowHolder
 import de.flowtron.sokoban.BuildConfig
+import de.flowtron.sokoban.R
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import java.util.TimeZone
-import kotlin.text.format
-import kotlin.time.ExperimentalTime
+
 //import kotlin.time.Instant
 
 @Composable
@@ -40,7 +38,7 @@ fun AppDetails(/*stateFlowHolder: StateFlowHolder*/) {
             Text(
                 modifier = modifier.align(alignment = Start),
                 fontWeight = Bold,
-                text = "App Details"
+                text = stringResource(R.string.build_details)
             )
             Text(
                 modifier = modifier,
@@ -52,25 +50,20 @@ fun AppDetails(/*stateFlowHolder: StateFlowHolder*/) {
             )
             Text(
                 modifier = modifier,
-                text = getFormattedBuildDate(BuildConfig.BUILD_DATE, "yyyyMMdd HH:mm")
+                text = getFormattedBuildDate(BuildConfig.BUILD_TIME,
+                    stringResource(R.string.build_time_format_pattern)
+                )
             )
         }
     }
 }
 
-//@OptIn(ExperimentalTime::class)
 fun getFormattedBuildDate(buildTimestampString: String, formatPattern: String): String {
     return try {
         val timestampMillis = buildTimestampString.toLong()
         val instant = Instant.ofEpochMilli(timestampMillis)
         val localDateTime = LocalDateTime.ofInstant(instant, ZoneId.systemDefault())
 
-        //val instant = Instant.fromEpochMilliseconds(timestampMillis) //  Instant.ofEpochMilli(timestampMillis)
-        //val instant = Instant.fromEpochMilliseconds(timestampMillis)
-        //val localDateTime = instant.
-        //val localDateTime = instant.toLocalDateTime(TimeZone.currentSystemDefault())
-            //LocalDateTime.ofInstant(instant, ZoneId.systemDefault())
-            //LocalDateTime.ofInstant(instant, ZoneId.systemDefault()) // ZoneId.of("UTC")
         val formatter = DateTimeFormatter.ofPattern(
             formatPattern,
             Locale.getDefault()

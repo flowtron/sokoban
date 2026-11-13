@@ -41,4 +41,5 @@ class StateFlowHolder @Inject constructor() {
     val scaleStateFlow = ScaleStateFlow()
 
     val dragSensitivityStateFlow = DragSensitivityStateFlow()
+    val movementStyleStateFlow = MovementStyleStateFlow()
 }

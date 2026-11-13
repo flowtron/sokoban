@@ -12,7 +12,7 @@ class DragSensitivityStateFlow {
     }
 
     val dragSensitivity = mutableDragSensitivityStateFlow.asStateFlow()
-    fun showDragSensitivity() {
+    fun logDragSensitivity() {
         Log.d("StateFlowHolder", "DragSensitivity = ${dragSensitivity.value}")
     }
 }

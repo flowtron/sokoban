@@ -11,10 +11,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.Start
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight.Companion.Bold
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.flowtron.sokoban.DRAG_SENSITIVITY_MAXIMUM
+import de.flowtron.sokoban.R
 import de.flowtron.sokoban.state.StateFlowHolder
 
 @Composable
@@ -34,7 +36,7 @@ fun DragSensitivity(
             Text(
                 modifier = Modifier.align(alignment = Start),
                 fontWeight = Bold,
-                text = "Drag Sensitivity"
+                text = stringResource(R.string.drag_sensitivity)
             )
             Slider(
                 value = dragSensitivityState.value.toFloat(),
