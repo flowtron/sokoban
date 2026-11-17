@@ -254,7 +254,7 @@ class MainActivity : ComponentActivity() {
     }
 
     fun applyConfiguration() {
-        // TODO: switch from STATUS table to CONFIG table
+        // TODO: switch from STATUS table to CONFIG table (v1-->v2)
         val config = roomHolder.getRoomStatus()
         if (config != null) {
             stateFlowHolder.dragSensitivityStateFlow.setDragSensitivity(config.dragSensitivity)

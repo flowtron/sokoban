@@ -10,7 +10,7 @@ import androidx.room.RoomDatabase
         //RoomConfigString::class,
         //RoomConfigInt::class
                ],
-    version = 1,
+    version = 1, // TODO add migrations for later versions, e.g. 2 should use CONFIG not STATUS
     exportSchema = false
 )
 abstract class RoomDb : RoomDatabase() {

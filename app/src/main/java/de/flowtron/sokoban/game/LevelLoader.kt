@@ -39,17 +39,9 @@ class LevelLoader @Inject constructor(
             val edgeAdded = levelDataAnalysis.second
             val scaleSuggest = levelDataAnalysis.third
             requireNotNull(levelData)
-            //val levelData = LevelData(origLevelData, Coordinates(origLevelData.dimensions.x + edgeAdded, origLevelData.dimensions.y + edgeAdded))
 
-
-            // TODO: clever decision on whether or not to use edgeAdded may rely on map size smaller displayable size
-            //val suggestedOffset = Coordinates(-(1+3*edgeAdded/2),-edgeAdded)
-            //val suggestedOffset = Coordinates(-edgeAdded/2,-edgeAdded/2)
             stateFlowHolder.scaleStateFlow.setScale(levelData, scaleSuggest, edgeAdded)
-            val suggestedOffset = levelData.optimalCentre(scaleSuggest) // Coordinates(0,0) // Coordinates(-edgeAdded,-edgeAdded)
-            // TODO: the player is often not in the center of the map at the start, but seeing the entire level would be nice
-            // so we should try to figure out how much me /may/ move the offset w/o the player being on the edge or even beyond the view
-
+            val suggestedOffset = levelData.optimalCentre(scaleSuggest)
 
             stateFlowHolder.levelDataStateFlow.setLevelData(levelData)
             stateFlowHolder.levelDataStateFlow.showLevelData()
@@ -60,7 +52,6 @@ class LevelLoader @Inject constructor(
             val roomData = roomLevelDao.getLevelById(gameDataInfo.id?.toInt() ?: -1)
             stateFlowHolder.mapFinishedStateFlow.setMapFinished(roomData?.done ?: false)
 
-            //Log.i("LevelLoader", "LevelData parsed ${levelData.dimensions.x}:${levelData.dimensions.y} with edge $edgeAdded becomes ${levelData.data[0].size}x${levelData.data.size} cells.")
             Log.i("LevelLoader", "LevelData parsed ${levelData.dimensions.x}:${levelData.dimensions.y} (incl. edge $edgeAdded) @scale:$scaleSuggest")
 
             var missingPlayer = true
@@ -70,8 +61,6 @@ class LevelLoader @Inject constructor(
                         Log.i("LevelLoader", "Player found at $x, $y")
                         stateFlowHolder.coordinatesStateFlow.setCoordinates(Coordinates(x, y))
                         missingPlayer = false
-                        //if(x+scaleSuggest/2 > )
-                        //Log.i("LevelLoader", "The puzzle has [${levelData.dimensions.x}, ${levelData.dimensions.y}] with edge:$edgeAdded")
                     }
                 }
             }
@@ -80,7 +69,6 @@ class LevelLoader @Inject constructor(
                 stateFlowHolder.coordinatesStateFlow.setCoordinates(null)
             }else{
                 stateFlowHolder.gameDataInfoStateFlow.setGameDataInfo(gameDataInfo)
-                //Log.i("LevelLoader", "should set scale to 2+max(${levelData.dimensions.x}, ${levelData.dimensions.y}) => ${2 + max(levelData.dimensions.x, levelData.dimensions.y)}")
                 Log.i("LevelLoader", "should set scale to max(${levelData.dimensions.x}, ${levelData.dimensions.y}) => ${max(levelData.dimensions.x, levelData.dimensions.y)}")
 
                 stateFlowHolder.gameDataInfoStateFlow.showGameDataInfo()
@@ -88,14 +76,10 @@ class LevelLoader @Inject constructor(
                     val rId = roomData.id
                     val rHistory = roomData.history
                     if(rHistory != null){
-//                        val hHistory = MovementParser().fromDirections(rHistory)
-//                        val mHistory = hHistory.data
-//                        Log.i("LevelLoader", "RoomData [$rId:${rHistory}:${mHistory}:${hHistory}]")
                         Log.i("LevelLoader", "RoomData [$rId:${rHistory}:${roomData.done}]")
                     }else{
                         Log.i("LevelLoader", "RoomData [$rId]")
                     }
-                    //Log.i("LevelLoader", "RoomData matches MapFinished? ${roomData.done} == ${stateFlowHolder.mapFinishedStateFlow.finished.value}")
                 }else{
                     Log.i("LevelLoader", "RoomData [NULL]")
                 }
@@ -109,7 +93,6 @@ class LevelLoader @Inject constructor(
                 MovementHistory(emptyList())
             }
 
-            //Log.i("LevelLoader", "useAsHistory: ${useAsHistory.toDirections()}")
             stateFlowHolder.movementHistoryStateFlow.setMovementHistory(useAsHistory)
             if(useAsHistory.size()>0) {
                 stateFlowHolder.movementHistoryStateFlow.setIndex(useAsHistory.size())

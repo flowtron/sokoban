@@ -6,9 +6,6 @@ data class GameDataInfo(
     val world: String,
     val level: String,
 ) {
-
-    // TODO: clarify this is set before loading .. which seems unwise
-    // we should have a container for the sane current state and a trigger for requesting something to replace it
     fun getLevelFilepath(): String {
         val prefix = getFilepath()
         return "$prefix.l"

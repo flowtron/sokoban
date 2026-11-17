@@ -299,7 +299,7 @@ private fun ShowDocArticleScreen(
     val passedArticleName = backstackEntry.arguments?.getString("articleName") ?: DocArticleProvider.DOC_FAILSAFE
     val articleText = docArticleProvider.getArticle (assetManager, name = passedArticleName, lang = passedArticleLang)
     if(articleText.isNotEmpty()){
-        DocArticle( context, markdownContent = articleText, language = passedArticleLang, navController = navController, toastHandler)
+        DocArticle( /*context, */markdownContent = articleText, language = passedArticleLang, navController = navController, toastHandler)
     }else{
         LaunchedEffect(Unit) {
             toastHandler.showToast("Error: Article missing. Please select a documentation article.")

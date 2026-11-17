@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- deprecated, use color.kt -->
     <color name="purple_200">#FFBB86FC</color>
     <color name="purple_500">#FF6200EE</color>
     <color name="purple_700">#FF3700B3</color>
@@ -19,5 +20,7 @@
     <color name="worldOutsideBG">#ff202836</color>
     <color name="floorLightBG">#ff804400</color>
     <color name="floorDarkBG">#ff803300</color>
+    <color name="gameDarkBG">#ff202020</color>
+    <color name="gameLightBG">#ffd0d0d0</color>
     <color name="targetEmpty">#ffea9405</color>
 </resources>

@@ -2,6 +2,7 @@ package de.flowtron.sokoban.ui.game
 
 import android.util.Log
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import de.flowtron.sokoban.ui.theme.gameWorldDark
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
@@ -36,9 +38,15 @@ import de.flowtron.sokoban.state.Renderer.TEXT1
 import de.flowtron.sokoban.state.Renderer.TEXT2
 import de.flowtron.sokoban.state.StateFlowHolder
 import de.flowtron.sokoban.ui.models.GameViewModel
+import de.flowtron.sokoban.ui.theme.gameWorldLight
 
 @Composable
-fun VisualDataRender(stateFlowHolder: StateFlowHolder, roomHolder: RoomHolder, gameViewModel: GameViewModel) {
+fun VisualDataRender(
+    stateFlowHolder: StateFlowHolder,
+    roomHolder: RoomHolder,
+    gameViewModel: GameViewModel,
+    darkTheme: Boolean = isSystemInDarkTheme(),
+) {
     val currentScale by stateFlowHolder.scaleStateFlow.scale.collectAsStateWithLifecycle()
     val currentLevelData by stateFlowHolder.levelDataStateFlow.levelData.collectAsStateWithLifecycle()
     val currentLevelSolution by stateFlowHolder.levelSolutionStateFlow.levelSolution.collectAsStateWithLifecycle()
@@ -48,6 +56,7 @@ fun VisualDataRender(stateFlowHolder: StateFlowHolder, roomHolder: RoomHolder, g
     val currentRenderer by stateFlowHolder.renderStateFlow.renderer.collectAsStateWithLifecycle()
     val currentGameTool by stateFlowHolder.gameToolStateFlow.interactionMode.collectAsStateWithLifecycle()
     val currentIsMapFinished by stateFlowHolder.mapFinishedStateFlow.finished.collectAsStateWithLifecycle()
+    // TODO currentDarkThemeForced by stateFlowHolder – to override the system setting dark/light
 
     val scope = rememberCoroutineScope()
 
@@ -92,7 +101,11 @@ fun VisualDataRender(stateFlowHolder: StateFlowHolder, roomHolder: RoomHolder, g
 
                 // with fillMaxSize we fill the entire screen … so fill background needs theme-ing
                 val mapDisplayGridModifier = Modifier
-                    .background(color = Color.LightGray)
+                    .background(color = if(darkTheme){
+                        gameWorldDark
+                    }else{
+                        gameWorldLight
+                    })
                     //.border(width = 8.dp, color = Color.DarkGray) // Color(.5f, .5f, .5f))
                     .padding(8.dp) // let's see this
                     .fillMaxSize()

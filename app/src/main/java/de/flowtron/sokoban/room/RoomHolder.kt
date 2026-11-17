@@ -132,6 +132,7 @@ class RoomHolder @Inject constructor(
                     // the nextLevel ID 'should be' one up …
                     // is a bit of a cheat/hack/poor-mans solution …
                     // but it should work reliably enough
+                    // … at least until the world has no more levels. At some point there will be no "next" level – deal with that too.
                     requireNotNull(curCombo)
                     requireNotNull(curWorld)
                     val nextLevel = roomLevelDao.getNextLevel(curCombo, curWorld, config.lastLevelId + 1L)
