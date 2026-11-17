@@ -21,3 +21,7 @@ data class GameDataInfo(
 
     private fun getFilepath(): String = "combos/$combo/$world/$level"
 }
+
+fun GameDataInfo.puzzleRoute(): String {
+    return "${this.combo} / ${this.world} / ${this.level}"
+}

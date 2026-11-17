@@ -14,6 +14,13 @@ class LevelDataStateFlow {
 
     val levelData = mutableLevelDataStateFlow.asStateFlow()
     fun showLevelData() {
-        Log.d("StateFlowHolder", "LevelData = \n${levelData.value}")
+        val curLevel = levelData.value
+        if(curLevel != null) {
+            val cleanDisplay = curLevel.cleanDisplay()
+            Log.d("StateFlowHolder", "LevelData = \n$cleanDisplay")
+        }else{
+            Log.d("StateFlowHolder", "LevelData still NULL")
+        }
+
     }
 }

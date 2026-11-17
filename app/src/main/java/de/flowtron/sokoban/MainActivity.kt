@@ -236,10 +236,13 @@ class MainActivity : ComponentActivity() {
 
             levelsViewModel.loadLevel(requestedGameDataInfo)
 
-            navController.navigate("$ROUTE_GAME/${requestedGameDataInfo.id}") {
-                popUpTo(navController.graph.findStartDestination().id) {
+            val gotoRoute = "$ROUTE_GAME/${requestedGameDataInfo.id}"
+            navController.navigate(gotoRoute) {
+                // changing popUpTo to the same value as route … not this:
+                // navController.graph.findStartDestination().id
+                popUpTo(gotoRoute) {
                     inclusive = true
-                } // in question
+                } // should be a full replacement, no stack
                 launchSingleTop = true
                 restoreState = true
             }

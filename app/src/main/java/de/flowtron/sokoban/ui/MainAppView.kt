@@ -196,10 +196,9 @@ fun MainAppView(
             ) { backstackEntry ->
                 // not seen when the LastPuzzle is opened
                 val levelId = backstackEntry.arguments?.getLong("levelId")
-                Log.i("MainAppView", "going to GAME $levelId")
 
                 if(levelId != null && levelId!=currentGameDataInfo.value?.id){
-                    //stateFlowHolder.gameDataInfoStateFlow.setGameDataInfo(GameDataInfo(id=levelId))
+                    Log.i("MainAppView", "going to GAME $levelId")
                     LaunchedEffect(Unit) {
                         levelsViewModel.startPuzzle(
                             stateFlowHolder,

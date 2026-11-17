@@ -27,8 +27,8 @@ class ScaleStateFlow {
         // … do we really need that?
         val totalMax = max(levelData.dimensions.x, levelData.dimensions.y) // 2 +
         var saneScale = scale.coerceIn(3, totalMax)
-        if (saneScale % 2 == 0) saneScale += 1
-        if (saneScale > totalMax) saneScale = totalMax - 1
+        if (saneScale < totalMax && (saneScale % 2) == 0) saneScale += 1
+        if (saneScale > totalMax) saneScale = totalMax - 1 //(1*((saneScale+1)%2))
         Log.d("StateFlowHolder", "SCALE = $scale => $saneScale")
         mutableScaleStateFlow.value = saneScale
 

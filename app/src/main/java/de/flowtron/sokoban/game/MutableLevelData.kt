@@ -40,25 +40,33 @@ class MutableLevelData(
     }
 
     fun expand(edge: Int): Int { // Pair<Int,Int>
-        Log.i("LevelData", "Expanding level by $edge on the edges. Currently have ${_data.size} x ${_data[0].size}.")
+        val puzzleRows = _data.size
+        val puzzleCols = _data[0].size
+
+        Log.i("LevelData", "Expanding level by $edge on the edges. Currently have $puzzleCols x ${puzzleRows}.")
         val filler = Cell.SPACE.id.toByte()
+
         // add edge rows above and below (of original size)
-        for(y in 1..edge) {
+        (1..edge).forEach { _ ->
             _data.add(0, MutableList(columns) { filler })
             _data.add(MutableList(columns) { filler })
         }
+
         // add edge columns left and right expanding to new size
-        _data.forEach {
-            for(i in 1..edge) it.add(0, filler)
-            for(i in 1..edge) it.add(filler)
+        _data.forEach { column ->
+            (1..edge).forEach { _ ->
+                column.add(0, filler)
+                column.add(filler)
+            }
         }
-        Log.i("LevelData", "Expanded level data to ${_data.size} x ${_data[0].size}.")
-        //return Pair(edge, )
+
+        Log.i("LevelData", "Expanded level data to ${_data[0].size} x ${_data.size}.") // new col/row
+
         return edge
     }
 
-    fun toLevelData(): LevelData {
-        return LevelData(_data)
+    fun toLevelData(edge: Int = 0): LevelData {
+        return LevelData(_data, edge = edge)
     }
 
     override fun equals(other: Any?): Boolean {

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,9 +21,11 @@ import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.flowtron.sokoban.R
 import de.flowtron.sokoban.game.Cell
+import de.flowtron.sokoban.game.Coordinates
 import de.flowtron.sokoban.game.isPlayer
 import de.flowtron.sokoban.room.RoomHolder
 import de.flowtron.sokoban.safeLaunch
@@ -56,8 +59,13 @@ fun VisualDataRender(stateFlowHolder: StateFlowHolder, roomHolder: RoomHolder, g
         }
         // this is actually a required reassignment, but it seems very clunky!
         val innerCoordinates = requireNotNull(currentCoordinates)
-        // FIXME: one run had currentOffset == NULL … this should be easily fixable, no?
-        val innerOffset = requireNotNull(currentOffset)
+
+        val innerOffset = if(currentOffset!=null){
+            currentOffset
+        }else{
+            Coordinates(0,0) // pretty safe bet
+        }
+        requireNotNull(innerOffset)
 
         // we see the square region of scale/2 +/- curCoordinates
         val halfScale =
@@ -82,8 +90,11 @@ fun VisualDataRender(stateFlowHolder: StateFlowHolder, roomHolder: RoomHolder, g
                 val sizeFloatDp = viewSizeDp / currentScale.toFloat()
                 val tileSize = Modifier.size(sizeFloatDp)
 
+                // with fillMaxSize we fill the entire screen … so fill background needs theme-ing
                 val mapDisplayGridModifier = Modifier
                     .background(color = Color.LightGray)
+                    //.border(width = 8.dp, color = Color.DarkGray) // Color(.5f, .5f, .5f))
+                    .padding(8.dp) // let's see this
                     .fillMaxSize()
                     .run {
 
@@ -118,6 +129,7 @@ fun VisualDataRender(stateFlowHolder: StateFlowHolder, roomHolder: RoomHolder, g
                                         val cellStyle2 = requireNotNull(Cell.style2(cell.toInt()))
                                         when (currentRenderer) {
                                             DRAW -> DrawMapTileFromId(cellCell.id, tileSize)
+                                            //PAINT -> PaintMapTileFromId(cellCell.id, tileSize) // TODO use the skins of the "Sokoban++" INI driven setup
                                             TEXT1 -> CellAsText(
                                                 cellCell,
                                                 tileSize,
@@ -149,23 +161,29 @@ fun VisualDataRender(stateFlowHolder: StateFlowHolder, roomHolder: RoomHolder, g
             }
         }
     } else {
+
+        //Log.i("VisualDataRenderer", "unclear level status – going to lastLevelId ${roomHolder.getRoomStatus()?.lastLevelId} [$currentLevelData|$currentCoordinates]")
+        // FIXME if gameDataInfo is NULL do a NOP
+        Log.i("VisualDataRenderer", "unclear level status [lLI:${roomHolder.getRoomStatus()?.lastLevelId}|GDI:${currentGameDataInfo}]")
+
         val targetLevel = roomHolder.getRoomStatus()?.lastLevelId
-        stateFlowHolder.levelDataStateFlow.showLevelData()
-        stateFlowHolder.gameDataInfoStateFlow.showGameDataInfo()
-        stateFlowHolder.coordinatesStateFlow.logCoordinates()
+        if(currentGameDataInfo != null){
+            stateFlowHolder.levelDataStateFlow.showLevelData()
+            stateFlowHolder.gameDataInfoStateFlow.showGameDataInfo()
+            stateFlowHolder.coordinatesStateFlow.logCoordinates()
 
-        val curGaLeIn = currentGameDataInfo
-        if (curGaLeIn != null) {
-
-            Log.d("VisualDataRender", "Loading level $curGaLeIn")
+            Log.d("VisualDataRender", "Loading level $targetLevel")
 
             scope.safeLaunch {
-                gameViewModel.loadLevel(gameDataInfo = curGaLeIn)
+                val buf = currentGameDataInfo
+                if (buf != null) {
+                    gameViewModel.loadLevel(gameDataInfo = buf)
+                }//else{Log.d("VisualDataRenderer", "NOP due to GameDataInfo is NULL")}
             }
         }else{
             val targetPuzzle = roomHolder.getRoomLevels().findLast { it.id.toInt() == targetLevel }
             if(targetPuzzle!=null){
-                Log.d("VisualDataRender", "going to target puzzle id:$targetLevel:${targetPuzzle.combo}, ${targetPuzzle.world}, ${targetPuzzle.level}")
+                Log.d("VisualDataRender", "starting new puzzle: id:$targetLevel | ${targetPuzzle.combo} / ${targetPuzzle.world} / ${targetPuzzle.level}")
                 requireNotNull(targetPuzzle.world)
                 requireNotNull(targetPuzzle.combo)
                 requireNotNull(targetPuzzle.level)

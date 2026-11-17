@@ -78,7 +78,7 @@ fun GameScreen(
 
     RenderGameScreen(coroutineScope, modifier, stateFlowHolder, levelProgress, gameViewModel, roomHolder)
     if(mapFinished.value){
-        RenderFinishDialog(gameViewModel, navController, roomHolder)
+        RenderFinishDialog(gameViewModel, stateFlowHolder, navController, roomHolder)
     }
 }
 
@@ -132,21 +132,28 @@ private fun performPartialSolution(stateFlowHolder: StateFlowHolder, levelProgre
 }
 
 private fun moveOffsetBy(stateFlowHolder: StateFlowHolder, dx: Int, dy: Int) {
+    // TODO we do NOT move the offset if the player is still inside the "centre area"
     val offBy = requireNotNull(stateFlowHolder.offsetStateFlow.offset.value)
     val newOffBy = offBy.copy(x = offBy.x + dx, y = offBy.y + dy)
     stateFlowHolder.offsetStateFlow.setOffset(newOffBy)
+    stateFlowHolder.offsetStateFlow.logOffset()
 }
 
 private fun resetOffset(stateFlowHolder: StateFlowHolder) {
-    // place pusher in the centre of the viewport, so top-left will depend on zoom-level
+    // place pusher near the centre of the viewport
+    // we also want _as much_ of the puzzle to be seen _as possible_.
 
-    //stateFlowHolder.offsetStateFlow.setOffset(…)
-    //Log.d("GameScreen", "reset offset: TODO")
     val playerAt = stateFlowHolder.coordinatesStateFlow.coordinates.value
-    val scaleLevel = stateFlowHolder.scaleStateFlow.scale.value
-    val floorHalf = scaleLevel / 2
     requireNotNull(playerAt)
-    stateFlowHolder.offsetStateFlow.setOffset(Coordinates(playerAt.x-floorHalf, playerAt.y-floorHalf))
+
+    val scaleLevel = stateFlowHolder.scaleStateFlow.scale.value
+
+    val levelData = stateFlowHolder.levelDataStateFlow.levelData.value
+    requireNotNull(levelData)
+
+    val optimalCentre = levelData.optimalCentre(scaleLevel)
+
+    stateFlowHolder.offsetStateFlow.setOffset(optimalCentre)
     stateFlowHolder.offsetStateFlow.logOffset()
 }
 
@@ -179,6 +186,7 @@ fun logLevelData(levelData: LevelData?) {
 @Composable
 fun RenderFinishDialog(
     gameViewModel: GameViewModel,
+    stateFlowHolder: StateFlowHolder,
     navController: NavController,
     roomHolder: RoomHolder,
 ) {
@@ -260,9 +268,12 @@ fun RenderFinishDialog(
                                     }
 
                                     Log.d("GameScreen", "gotoRoute = '$gotoRoute'")
-                                    // FIXME maybe we need to tweak some stateFlow here
+
+                                    stateFlowHolder.gameDataInfoStateFlow.setGameDataInfo(null)
+
                                     navController.navigate(gotoRoute) {
-                                        popUpTo(navController.graph.findStartDestination().id) {
+                                        // full replacement, no stack (no findStartDestination)
+                                        popUpTo(gotoRoute) {
                                             inclusive = true
                                         } // in question
                                         launchSingleTop = true
@@ -383,45 +394,47 @@ fun RenderGameScreen(
         val coordinateState = stateFlowHolder.coordinatesStateFlow.coordinates
         val nowAtState = coordinateState.collectAsStateWithLifecycle()
         val nowAt = nowAtState.value
-        requireNotNull(nowAt)
+        if(nowAt != null) {
+            val currentRenderer =
+                stateFlowHolder.renderStateFlow.renderer.collectAsStateWithLifecycle()
 
-        val currentRenderer = stateFlowHolder.renderStateFlow.renderer.collectAsStateWithLifecycle()
+            // TODO: only show this upon toggle via a hovering button bottom-left and top-right – some here, some there
+            InteractionControlWidget(
+                stateFlowHolder = stateFlowHolder,
+                levelProgress = levelProgress,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(all = 0.dp),
+                onSolutionClick = { onSolutionClicked(stateFlowHolder, gameViewModel) },
+                onRenderClick = { stateFlowHolder.renderStateFlow.setRenderer(currentRenderer.value.next()) },
+                onZoomClick = {},
+                onHistoryClick = {},
 
-        InteractionControlWidget(
-            stateFlowHolder = stateFlowHolder,
-            levelProgress = levelProgress,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(all = 0.dp),
-            onSolutionClick = { onSolutionClicked(stateFlowHolder, gameViewModel) },
-            onRenderClick = { stateFlowHolder.renderStateFlow.setRenderer(currentRenderer.value.next()) },
-            onZoomClick = {},
-            onHistoryClick = {},
+                onLeftClickOffset = { moveOffsetBy(stateFlowHolder, -1, 0) },
+                onRightClickOffset = { moveOffsetBy(stateFlowHolder, +1, 0) },
+                onUpClickOffset = { moveOffsetBy(stateFlowHolder, 0, -1) },
+                onCenterClickOffset = { resetOffset(stateFlowHolder) },
+                onDownClickOffset = { moveOffsetBy(stateFlowHolder, 0, +1) },
 
-            onLeftClickOffset = { moveOffsetBy(stateFlowHolder, -1, 0) },
-            onRightClickOffset = { moveOffsetBy(stateFlowHolder, +1, 0) },
-            onUpClickOffset = { moveOffsetBy(stateFlowHolder, 0, -1) },
-            onCenterClickOffset = { resetOffset(stateFlowHolder) },
-            onDownClickOffset = { moveOffsetBy(stateFlowHolder, 0, +1) },
-
-            onLeftClickSolution = {
-                setSolutionDelta(
-                    stateFlowHolder,
-                    levelProgress,
-                    gameViewModel,
-                    -1
-                )
-            },
-            onRightClickSolution = {
-                setSolutionDelta(
-                    stateFlowHolder,
-                    levelProgress,
-                    gameViewModel,
-                    +1
-                )
-            },
-            onDeleteHistory = { restartPuzzle(gameViewModel, stateFlowHolder) },
-        )
+                onLeftClickSolution = {
+                    setSolutionDelta(
+                        stateFlowHolder,
+                        levelProgress,
+                        gameViewModel,
+                        -1
+                    )
+                },
+                onRightClickSolution = {
+                    setSolutionDelta(
+                        stateFlowHolder,
+                        levelProgress,
+                        gameViewModel,
+                        +1
+                    )
+                },
+                onDeleteHistory = { restartPuzzle(gameViewModel, stateFlowHolder) },
+            )
+        }
     }
 }
 

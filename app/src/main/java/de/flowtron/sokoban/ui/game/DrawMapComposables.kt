@@ -37,7 +37,7 @@ fun DrawMapTileDrawable(drawable: Int?, modifier: Modifier) {
             modifier = modifier,
             painter = painterResource(drawable),
             contentDescription = "MapTile",
-            contentScale = ContentScale.Fit,
+            contentScale = ContentScale.FillBounds,
         )
     }
 }

@@ -18,6 +18,7 @@ import de.flowtron.sokoban.room.toGameDataInfo
 import de.flowtron.sokoban.safeLaunch
 import de.flowtron.sokoban.state.GameDataInfo
 import de.flowtron.sokoban.state.StateFlowHolder
+import de.flowtron.sokoban.state.puzzleRoute
 import kotlinx.coroutines.CoroutineScope
 import javax.inject.Inject
 
@@ -36,7 +37,7 @@ class LevelsViewModel @Inject constructor(
     }
 
     fun loadLevel(gameDataInfo: GameDataInfo) {
-        Log.i("LevelsViewModel", "loadLevel(${gameDataInfo.id})")
+        Log.i("LevelsViewModel", "loadLevel(${gameDataInfo.id}) [${gameDataInfo.puzzleRoute()}]")
         viewModelScope.safeLaunch {
             levelLoader.loadMap(gameDataInfo, assetManager, roomLevelDao)
         }
@@ -55,10 +56,12 @@ class LevelsViewModel @Inject constructor(
             roomHolder.setCurrentLevel(requestedGameDataInfo.id.toInt())
         }
 
-        navController.navigate("$ROUTE_GAME/${requestedGameDataInfo.id}") {
-            popUpTo(navController.graph.findStartDestination().id) {
+        val gotoRoute = "$ROUTE_GAME/${requestedGameDataInfo.id}"
+        navController.navigate(gotoRoute) {
+            // full replacement, no stack, no findStartDestination
+            popUpTo(gotoRoute) {
                 inclusive = true
-            } // in question
+            }
             launchSingleTop = true
             restoreState = true
         }
@@ -75,10 +78,12 @@ class LevelsViewModel @Inject constructor(
         stateFlowHolder.coordinatesStateFlow.setCoordinates(null)
         val iLevelId = levelId.toInt()
         roomHolder.setCurrentLevel(iLevelId)
-        navController.navigate("$ROUTE_GAME/$iLevelId") {
-            popUpTo(navController.graph.findStartDestination().id) {
+        val gotoRoute = "$ROUTE_GAME/$iLevelId"
+        navController.navigate(gotoRoute) {
+            // full replacement, no findStartDestination
+            popUpTo(gotoRoute) {
                 inclusive = true
-            } // in question
+            }
             launchSingleTop = true
             restoreState = true
         }

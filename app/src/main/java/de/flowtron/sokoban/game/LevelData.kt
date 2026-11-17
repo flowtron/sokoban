@@ -1,8 +1,11 @@
 package de.flowtron.sokoban.game
 
+import android.util.Log
+
 data class LevelData (
     val data: List<List<Byte>>,
-    val dimensions: Coordinates = Coordinates(data[0].size, data.size), //Pair<Int, Int> = Pair(data[0].size, data.size), // columns, rows
+    val dimensions: Coordinates = Coordinates(data[0].size, data.size), // columns, rows
+    val edge: Int = 0, // keep track of what part of the dimensions is the emptiness we add onLoad
 ) {
     fun get(x: Int, y: Int): Int {
         return data[y][x].toInt()
@@ -23,6 +26,23 @@ data class LevelData (
         return null
     }
 
+    fun optimalCentre(scale: Int): Coordinates {
+        var useX = -edge
+        var useY = -edge
+        if(dimensions.x > scale || dimensions.y > scale){
+            val centredPlayer = findPlayer()
+            requireNotNull(centredPlayer)
+            useX = centredPlayer.x
+            useY = centredPlayer.y
+            Log.i("LevelData", "centred player @ ${centredPlayer.x}, ${centredPlayer.y}")
+            // we have more map to show than the viewport allows for
+        }
+
+        val optimalCentre = Coordinates(useX, useY)
+        Log.i("LevelData", "with map [${dimensions.x} x ${dimensions.y} w/ $edge at ${scale}] we get optC ${optimalCentre.x}, ${optimalCentre.y}")
+        return optimalCentre
+    }
+
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
@@ -34,6 +54,18 @@ data class LevelData (
 
     override fun hashCode(): Int {
         return this.toString().hashCode()
+    }
+
+    fun cleanDisplay(): String {
+        val withEdge = this.toString()
+        val extraSpace = " ".repeat(this.edge)
+        var cleanDisplay = ""
+        withEdge.split("\n").forEach { row ->
+            if(row.replace(" ", "").isNotEmpty()) {
+                cleanDisplay += row.removeSurrounding(extraSpace, extraSpace) + "\n"
+            }
+        }
+        return cleanDisplay
     }
 
     override fun toString(): String {

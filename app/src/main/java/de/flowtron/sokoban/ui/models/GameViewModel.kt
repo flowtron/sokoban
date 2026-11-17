@@ -16,6 +16,7 @@ import de.flowtron.sokoban.room.RoomLevelDao
 import de.flowtron.sokoban.safeLaunch
 import de.flowtron.sokoban.state.GameDataInfo
 import de.flowtron.sokoban.state.StateFlowHolder
+import de.flowtron.sokoban.state.puzzleRoute
 import de.flowtron.sokoban.ui.ToastHandler
 import javax.inject.Inject
 
@@ -33,22 +34,12 @@ class GameViewModel @Inject constructor(
     private val chatty = false
 
     suspend fun loadLevel(gameDataInfo: GameDataInfo) {
+        Log.i("GameViewModel", "loadPuzzle [${gameDataInfo.puzzleRoute()}]")
         levelLoader.loadMap(gameDataInfo, assetManager, roomLevelDao)
-        //stateFlowHolder.mapFinishedStateFlow.setMapFinished(false)
     }
 
     fun loadSolution(gameDataInfo: GameDataInfo): MovementHistory? {
         val solution = solutionLoader.loadSolution(gameDataInfo, assetManager)
-
-        // FIXME TODO - remove this line and possibly commented lines below once replacement is done TAG:helpingSteps
-        // this was the LOAD HELP gets you marked approach, which is not the proper way ..
-        // .. we can think about leaking the data into memory by loading it before needing it L8R.
-//        if(solution != null && solution.data.isNotEmpty()) {
-//            viewModelScope.safeLaunch {
-//                updateRoomLevel(help = true)
-//            }
-//        }
-
         return solution
     }
 

@@ -22,7 +22,7 @@ android {
     // TODO: proper versioning .. for now we do it manually
     // manual versioning
     val versionBase = "1.0.0" // base version we are working on
-    val buildCounter = 13 // build counter
+    val buildCounter = 14 // build counter
 
     defaultConfig {
         applicationId = "de.flowtron.sokoban"
