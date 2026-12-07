@@ -200,7 +200,7 @@ fun RenderFinishDialog(
                     indication = null,
                     interactionSource = remember {MutableInteractionSource() }
                 ) {
-                    // TODO close dialog onClick
+                    // TODO .. if we close dialog onClick we need to ensure regular UI is actively usable again
                     showDialog = false
                 },
             contentAlignment = Alignment.Center
