@@ -2,6 +2,7 @@ package de.flowtron.sokoban.ui.models
 
 import android.content.res.AssetManager
 import android.util.Log
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -22,6 +23,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class GameViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
     private val levelLoader: LevelLoader,
     private val levelProgress: LevelProgress,
     private val solutionLoader: SolutionLoader,
@@ -34,7 +36,7 @@ class GameViewModel @Inject constructor(
     private val chatty = false
 
     suspend fun loadLevel(gameDataInfo: GameDataInfo) {
-        Log.i("GameViewModel", "loadPuzzle [${gameDataInfo.puzzleRoute()}]")
+        Log.i("GameViewModel", "call loadPuzzle [${gameDataInfo.puzzleRoute()}]")
         levelLoader.loadMap(gameDataInfo, assetManager, roomLevelDao)
     }
 

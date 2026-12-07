@@ -37,7 +37,7 @@ class LevelsViewModel @Inject constructor(
     }
 
     fun loadLevel(gameDataInfo: GameDataInfo) {
-        Log.i("LevelsViewModel", "loadLevel(${gameDataInfo.id}) [${gameDataInfo.puzzleRoute()}]")
+        Log.i("LevelsViewModel", "call loadPuzzle [${gameDataInfo.id}:${gameDataInfo.puzzleRoute()}]")
         viewModelScope.safeLaunch {
             levelLoader.loadMap(gameDataInfo, assetManager, roomLevelDao)
         }
@@ -78,6 +78,7 @@ class LevelsViewModel @Inject constructor(
         stateFlowHolder.coordinatesStateFlow.setCoordinates(null)
         val iLevelId = levelId.toInt()
         roomHolder.setCurrentLevel(iLevelId)
+        // TODO change to GAME/COMBO/WORLD/LEVEL navigation route
         val gotoRoute = "$ROUTE_GAME/$iLevelId"
         navController.navigate(gotoRoute) {
             // full replacement, no findStartDestination

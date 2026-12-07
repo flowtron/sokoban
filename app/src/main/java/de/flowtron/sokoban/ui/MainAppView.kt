@@ -145,7 +145,12 @@ fun MainAppView(
         val gotoAtStart = if(config.lastLevelId == null) {
             "$ROUTE_HELP/$language/$article" // ROUTE_HELP
         }else{
-            "$ROUTE_GAME/${config.lastLevelId}"
+            val levelInfo = roomHolder.getRoomLevels().findLast { it.id.toInt() == config.lastLevelId }
+            if(levelInfo != null){
+                "$ROUTE_GAME/${levelInfo.combo}/${levelInfo.world}/${levelInfo.level}"
+            }else{
+                "$ROUTE_GAME/${config.lastLevelId}"
+            }
         }
         // - ROUTE_LEVELS
         // - ROUTE_HELP
@@ -210,6 +215,48 @@ fun MainAppView(
                 }
 
                 ShowGameScreen(
+                    context,
+                    backstackEntry,
+                    gameViewModel,
+                    stateFlowHolder,
+                    levelProgress,
+                    toastHandler,
+                    navController,
+                    roomHolder,
+                )
+            }
+            composable(
+                route = "${ROUTE_GAME}/{combo}/{world}/{level}",
+                arguments = listOf(
+                    navArgument("combo") { type = NavType.StringType },
+                    navArgument("world") { type = NavType.StringType },
+                    navArgument("level") { type = NavType.StringType },
+                )
+            ) { backstackEntry ->
+                // not seen when the LastPuzzle is opened
+                val combo = backstackEntry.arguments?.getString("combo")
+                val world = backstackEntry.arguments?.getString("world")
+                val level = backstackEntry.arguments?.getString("level")
+
+                // TODO: still need to properly separate concerns and have the levelByPath available from the GameViewModel
+                //val puzzle = RoomLevel(999, "fake", "_", "a1", false, false, "")//roomHolder.getLevelByPath(combo, world, level)
+                val puzzle = roomHolder.getRoomLevels().findLast { it.combo == combo && it.world == world && it.level == level }
+                if(puzzle is RoomLevel){
+                    if(puzzle.id!=currentGameDataInfo.value?.id) {
+                        Log.i("MainAppView", "going to GAME ${puzzle.id} [$combo/$world/$level]")
+                        LaunchedEffect(Unit) {
+                            levelsViewModel.startPuzzle(
+                                stateFlowHolder,
+                                puzzle.id,
+                                roomHolder,
+                                navController,
+                            )
+                        }
+                    }
+                }
+
+                ShowGameScreen(
+                    context,
                     backstackEntry,
                     gameViewModel,
                     stateFlowHolder,
@@ -261,6 +308,7 @@ fun MainAppView(
 
 @Composable
 private fun ShowGameScreen(
+    context: Context,
     backstackEntry: NavBackStackEntry,
     gameViewModel: GameViewModel,
     stateFlowHolder: StateFlowHolder,
@@ -271,15 +319,17 @@ private fun ShowGameScreen(
 ) {
     val passedLevelId = backstackEntry.arguments?.getLong("levelId")
     if (passedLevelId != null) {
-        // this is triggered multiple times after a click on an item on the LevelsScreen
+        // this may reevaluate multiple times onClick for items on the LevelsScreen
         Log.i("MainAppView", "Displaying GameScreen for LevelId = $passedLevelId")
         GameScreen(
             modifier = Modifier,
+            context = context,
             gameViewModel = gameViewModel,
             stateFlowHolder = stateFlowHolder,
             levelProgress = levelProgress,
             navController = navController,
             roomHolder = roomHolder,
+            toastHandler = toastHandler,
         )
     } else {
         LaunchNavigateToLevelsScreen(toastHandler, navController)

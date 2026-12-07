@@ -115,6 +115,10 @@ class RoomHolder @Inject constructor(
     suspend fun getLevelById(levelId: Int) : RoomLevel? {
         return roomLevelDao.getLevelById(levelId)
     }
+    suspend fun getLevelByPath(levelCombo: String, levelWorld: String, levelLevel: String) : RoomLevel? {
+        return roomLevelDao.getLevelByPath(levelCombo, levelWorld, levelLevel)
+    }
+
 
     suspend fun getNextLevel() : RoomLevel? {
         var rLevel : RoomLevel? = null

@@ -29,7 +29,7 @@ class LevelLoader @Inject constructor(
     }
 
     suspend fun loadMap(gameDataInfo: GameDataInfo, assetManager: AssetManager, roomLevelDao: RoomLevelDao) {
-        Log.i("LevelLoader", "loadPuzzle [${gameDataInfo.puzzleRoute()}]")
+        Log.i("LevelLoader", "loadPuzzle [${gameDataInfo.puzzleRoute()}] from asset")
         val levelByteArrayOrNull = loadBinaryData(gameDataInfo.getLevelFilepath(), assetManager)
         if (levelByteArrayOrNull == null) {
             toastHandler.showToast( "Level data is NULL")
