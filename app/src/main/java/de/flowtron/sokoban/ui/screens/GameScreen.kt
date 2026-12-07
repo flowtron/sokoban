@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -48,6 +49,7 @@ import de.flowtron.sokoban.game.MovementHistory
 import de.flowtron.sokoban.next
 import de.flowtron.sokoban.room.RoomHolder
 import de.flowtron.sokoban.safeLaunch
+import de.flowtron.sokoban.state.MovementStyle
 import de.flowtron.sokoban.state.StateFlowHolder
 import de.flowtron.sokoban.ui.ToastHandler
 import de.flowtron.sokoban.ui.game.InteractionControlWidget
@@ -399,7 +401,24 @@ fun RenderGameScreen(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            VisualDataRender(stateFlowHolder, roomHolder, gameViewModel)
+            val currentMovementStyle by stateFlowHolder.movementStyleStateFlow.movementStyle.collectAsStateWithLifecycle()
+
+            Box(modifier=Modifier.fillMaxSize()) {
+                VisualDataRender(stateFlowHolder, roomHolder, gameViewModel)
+                Box(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+                    if(currentMovementStyle== MovementStyle.BUTTON){
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(text = "movement style buttons is still a TODO", textAlign = TextAlign.Center)
+                        }
+                    }/*else{
+                        Text("FYI this is the swipe area")
+                    }*/
+                }
+            }
+
         }
 
         val coordinateState = stateFlowHolder.coordinatesStateFlow.coordinates

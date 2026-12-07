@@ -190,7 +190,10 @@ fun MainAppView(
                 )
             }
 
-            composable(route = ROUTE_SETTINGS) { SettingsScreen(context = context, stateFlowHolder = stateFlowHolder) }
+            composable(route = ROUTE_SETTINGS) {
+                //SettingsScreen(context = context, stateFlowHolder = stateFlowHolder)
+                SettingsScreen(context = context, stateFlowHolder = stateFlowHolder, roomHolder = roomHolder) // roomStatusDao = roomStatusDao, roomLevelDao = roomLevelDao, levelProvider = levelProvider,
+            }
             composable(route = ROUTE_GAME) {
                 // maybe not needed, self-evident toast and renavigate! // toastHandler,
                 AlwaysNeedSelectedLevel(navController)

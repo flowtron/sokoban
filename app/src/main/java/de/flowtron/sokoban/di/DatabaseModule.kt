@@ -7,6 +7,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import de.flowtron.sokoban.room.MIGRATION_1_2
 import de.flowtron.sokoban.room.RoomDb
 import de.flowtron.sokoban.room.RoomLevelDao
 import de.flowtron.sokoban.room.RoomStatusDao
@@ -23,7 +24,11 @@ object DatabaseModule {
             appContext,
             RoomDb::class.java,
             "flowtron_sokoban"
-        ).build()
+        )
+            .addMigrations(
+                MIGRATION_1_2,
+                )
+            .build()
     }
 
     @Provides

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.Start
 import androidx.compose.ui.Modifier
@@ -17,12 +18,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.flowtron.sokoban.DRAG_SENSITIVITY_MAXIMUM
 import de.flowtron.sokoban.R
+import de.flowtron.sokoban.room.RoomHolder
+import de.flowtron.sokoban.safeLaunch
 import de.flowtron.sokoban.state.StateFlowHolder
 
 @Composable
 fun DragSensitivity(
     stateFlowHolder: StateFlowHolder,
+    roomHolder: RoomHolder,
 ) {
+    val coroutineScope = rememberCoroutineScope()
     val modifier = Modifier.fillMaxWidth()
     val dragSensitivityState = stateFlowHolder.dragSensitivityStateFlow.dragSensitivity.collectAsStateWithLifecycle()
     Row(
@@ -33,6 +38,9 @@ fun DragSensitivity(
             modifier = modifier,
             horizontalAlignment = CenterHorizontally,
         ) {
+            val relative = dragSensitivityState.value / 250.0
+            val prettyRelative = "%5.3f".format(relative)
+            val valueInfo = "${dragSensitivityState.value} ^= $prettyRelative"
             Text(
                 modifier = Modifier.align(alignment = Start),
                 fontWeight = Bold,
@@ -50,6 +58,10 @@ fun DragSensitivity(
                     Log.d("DragSensitivity", "clampedValue = $clampedValue")
 
                     stateFlowHolder.dragSensitivityStateFlow.setDragSensitivity(clampedValue)
+                    // this is not really best practice! should refactor into viewmodel
+                    coroutineScope.safeLaunch {
+                        roomHolder.setDragSensitivity(clampedValue)
+                    }
                 },
                 //valueRange = 100f..DRAG_SENSITIVITY_MAXIMUM,
                 //steps = 50,
@@ -57,7 +69,7 @@ fun DragSensitivity(
                 steps = 250,
                 modifier = Modifier.padding(horizontal = 8.dp)
             )
-            Text(fontWeight = Bold, text = dragSensitivityState.value.toString())
+            Text(fontWeight = Bold, text = valueInfo)
         }
     }
 }

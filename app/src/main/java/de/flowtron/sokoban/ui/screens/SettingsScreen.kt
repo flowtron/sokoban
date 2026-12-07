@@ -24,11 +24,16 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.flowtron.sokoban.DRAG_SENSITIVITY_MAXIMUM
 import de.flowtron.sokoban.R
+import de.flowtron.sokoban.game.LevelProvider
+import de.flowtron.sokoban.room.RoomHolder
+import de.flowtron.sokoban.room.RoomLevelDao
+import de.flowtron.sokoban.room.RoomStatusDao
 import de.flowtron.sokoban.state.StateFlowHolder
 import de.flowtron.sokoban.ui.models.SettingsViewModel
 import de.flowtron.sokoban.ui.settings.AppDetails
 import de.flowtron.sokoban.ui.settings.DragSensitivity
 import de.flowtron.sokoban.ui.settings.MovementStyle
+import de.flowtron.sokoban.ui.settings.OverrideDarkTheme
 import kotlin.math.max
 
 @Composable
@@ -37,14 +42,19 @@ fun SettingsScreen(
     context: Context,
     //settingsViewModel: SettingsViewModel = hiltViewModel(),
     stateFlowHolder: StateFlowHolder = StateFlowHolder(),
+//    roomStatusDao: RoomStatusDao,
+//    roomLevelDao: RoomLevelDao,
+//    levelProvider: LevelProvider,
+    roomHolder: RoomHolder,// = RoomHolder(roomStatusDao, roomLevelDao, levelProvider),
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = CenterHorizontally,
     ) {
         Text(stringResource(R.string.screen_settings))
-        DragSensitivity(stateFlowHolder)
-        MovementStyle(context,stateFlowHolder)
+        DragSensitivity(stateFlowHolder, roomHolder)
+        MovementStyle(stateFlowHolder, roomHolder) // context,
+        OverrideDarkTheme(stateFlowHolder, roomHolder)
         //TODO: RenderStyle
         AppDetails()
     }

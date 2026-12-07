@@ -21,6 +21,7 @@
     <string name="movement_style">Movement style</string>
     <string name="movement_style_swipe">swipe</string>
     <string name="movement_style_button">click</string>
+    <string name="force_dark_theme">dark theme</string>
     <string name="failure_to_launch_browser">Failure to launch browser.</string>
     <string name="doc_article_index">Help</string>
     <string name="doc_article_intro">Introduction</string>

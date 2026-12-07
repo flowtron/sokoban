@@ -5,4 +5,6 @@ plugins {
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.dagger.hilt) apply false
     alias(libs.plugins.devtools.ksp) apply false
+    //id("androidx.room") version "2.8.5" apply false
+    alias(libs.plugins.androidx.room) apply false
 }

@@ -2,6 +2,7 @@ package de.flowtron.sokoban.room
 
 import android.util.Log
 import de.flowtron.sokoban.game.LevelProvider
+import de.flowtron.sokoban.state.MovementStyle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -96,8 +97,37 @@ class RoomHolder @Inject constructor(
             val updatedConfig = it.copy(isInitialSetupDone = true)
             roomStatusDao.updateConfiguration(updatedConfig)
             currentRoomStatus = updatedConfig
-            //we update the stateflow upstream
-            println("ConfigurationHolder: Initial setup marked as DONE.")
+            Log.d("RoomHolder", "initial setup marked as DONE.")
+        }
+    }
+
+    suspend fun setDragSensitivity(value: Long) = withContext(Dispatchers.IO) {
+        val config = currentRoomStatus ?: roomStatusDao.getConfigurationSnapshot()
+        config?.let {
+            val updatedConfig = it.copy(dragSensitivity = value)
+            roomStatusDao.updateConfiguration(updatedConfig)
+            currentRoomStatus = updatedConfig
+            Log.d("RoomHolder", "set dragSensitivity to $value")
+        }
+    }
+
+    suspend fun setMovementStyle(value: MovementStyle) = withContext(Dispatchers.IO) {
+        val config = currentRoomStatus ?: roomStatusDao.getConfigurationSnapshot()
+        config?.let {
+            val updatedConfig = it.copy(movementStyle = value.name)
+            roomStatusDao.updateConfiguration(updatedConfig)
+            currentRoomStatus = updatedConfig
+            Log.d("RoomHolder", "set movementStyle to $value")
+        }
+    }
+
+    suspend fun setOverrideDarkTheme(value: Boolean) = withContext(Dispatchers.IO) {
+        val config = currentRoomStatus ?: roomStatusDao.getConfigurationSnapshot()
+        config?.let {
+            val updatedConfig = it.copy(overrideDarkTheme = if(value){1}else{0})
+            roomStatusDao.updateConfiguration(updatedConfig)
+            currentRoomStatus = updatedConfig
+            Log.d("RoomHolder", "set force dark theme to $value")
         }
     }
 

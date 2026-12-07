@@ -22,6 +22,7 @@
     <string name="movement_style">Bewegungsstil</string>
     <string name="movement_style_swipe">wischen</string>
     <string name="movement_style_button">klicken</string>
+    <string name="force_dark_theme">Dunkles Theme</string>
     <string name="failure_to_launch_browser">Fehler beim Browser-Start</string>
     <string name="doc_article_index">Hilfe</string>
     <string name="doc_article_intro">Einstieg</string>

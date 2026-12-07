@@ -25,7 +25,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
@@ -35,6 +34,7 @@ import de.flowtron.sokoban.game.LevelProgress
 import de.flowtron.sokoban.room.RoomHolder
 import de.flowtron.sokoban.room.RoomLevel
 import de.flowtron.sokoban.state.GameDataInfo
+import de.flowtron.sokoban.state.MovementStyle
 import de.flowtron.sokoban.state.StateFlowHolder
 import de.flowtron.sokoban.ui.MainAppView
 import de.flowtron.sokoban.ui.models.GameViewModel
@@ -115,7 +115,7 @@ class MainActivity : ComponentActivity() {
 
                         LaunchedEffect(Unit) {
                             val initSecondsForHuman = (MINIMUM_INITIALISATION_SHOW_MILLIS / 100.0f).toInt() / 10.0f // not the same as straight divide-by-1K
-                            Log.i("MainActivity", "Waiting for $initSecondsForHuman seconds…")
+                            Log.i("MainActivity", "MinInitShowMillis make us wait $initSecondsForHuman seconds…\n…before actually applying the configuration")
 
                             kotlinx.coroutines.delay(MINIMUM_INITIALISATION_SHOW_MILLIS.milliseconds)
 
@@ -254,11 +254,27 @@ class MainActivity : ComponentActivity() {
     }
 
     fun applyConfiguration() {
-        // TODO: switch from STATUS table to CONFIG table (v1-->v2)
-        val config = roomHolder.getRoomStatus()
-        if (config != null) {
-            stateFlowHolder.dragSensitivityStateFlow.setDragSensitivity(config.dragSensitivity)
-            Log.d("MainActivity", "select level too? : ${config.lastLevelId}")
+
+        // TODO: switch from STATUS table to CONFIG table (vN-->v(N+1))
+        val appConfiguration = roomHolder.getRoomStatus()
+        if (appConfiguration != null) {
+            stateFlowHolder.dragSensitivityStateFlow.setDragSensitivity(appConfiguration.dragSensitivity)
+            /**/
+            //val useAsMovementStyle = if(appConfiguration.movementStyle =ö= "undefined") { } else { appConfiguration.movementStyle }
+            var usableMovementStyle = MovementStyle.SWIPE
+            var validMovementStyle = false
+            MovementStyle.entries.forEach { moveStyle ->
+                if(appConfiguration.movementStyle==moveStyle.name) {
+                    validMovementStyle = true
+                    usableMovementStyle = moveStyle
+                }
+            }
+            /**/
+
+            stateFlowHolder.movementStyleStateFlow.setMovementStyle(usableMovementStyle) // new in v2
+            stateFlowHolder.overrideDarkThemeStateFlow.setOverrideDarkThemeStateFlow(appConfiguration.overrideDarkTheme!=0) // new in v2
+
+            Log.d("MainActivity", "select level too? : ${appConfiguration.lastLevelId}")
         }
     }
 }
