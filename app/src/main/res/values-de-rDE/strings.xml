@@ -28,4 +28,5 @@
     <string name="doc_article_errors">Fehler</string>
     <string name="doc_article_tactics">Taktiken</string>
     <string name="doc_article_solutions">Lösungen</string>
+    <string name="tap_screen_for_dialog">Antippen für Dialog</string>
 </resources>

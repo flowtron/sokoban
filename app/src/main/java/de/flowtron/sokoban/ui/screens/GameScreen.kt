@@ -1,5 +1,6 @@
 package de.flowtron.sokoban.ui.screens
 
+import android.content.Context
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -39,6 +40,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import de.flowtron.sokoban.AppDestinations.ROUTE_GAME
 import de.flowtron.sokoban.AppDestinations.ROUTE_PUZZLES
+import de.flowtron.sokoban.R
 import de.flowtron.sokoban.game.Coordinates
 import de.flowtron.sokoban.game.LevelData
 import de.flowtron.sokoban.game.LevelProgress
@@ -47,6 +49,7 @@ import de.flowtron.sokoban.next
 import de.flowtron.sokoban.room.RoomHolder
 import de.flowtron.sokoban.safeLaunch
 import de.flowtron.sokoban.state.StateFlowHolder
+import de.flowtron.sokoban.ui.ToastHandler
 import de.flowtron.sokoban.ui.game.InteractionControlWidget
 import de.flowtron.sokoban.ui.game.InteractionMode
 import de.flowtron.sokoban.ui.game.VisualDataRender
@@ -67,18 +70,20 @@ fun GameScreenPreview() {
 @Composable
 fun GameScreen(
     modifier: Modifier = Modifier,
+    context: Context,
     gameViewModel: GameViewModel,// = hiltViewModel(),
     stateFlowHolder: StateFlowHolder,
     levelProgress: LevelProgress,
     navController: NavController,
     roomHolder: RoomHolder,
+    toastHandler: ToastHandler,
 ) {
     val coroutineScope = rememberCoroutineScope()
     val mapFinished = stateFlowHolder.mapFinishedStateFlow.finished.collectAsStateWithLifecycle()
 
     RenderGameScreen(coroutineScope, modifier, stateFlowHolder, levelProgress, gameViewModel, roomHolder)
     if(mapFinished.value){
-        RenderFinishDialog(gameViewModel, stateFlowHolder, navController, roomHolder)
+        RenderFinishDialog(context, gameViewModel, stateFlowHolder, navController, roomHolder, toastHandler)
     }
 }
 
@@ -185,10 +190,12 @@ fun logLevelData(levelData: LevelData?) {
 
 @Composable
 fun RenderFinishDialog(
+    context: Context,
     gameViewModel: GameViewModel,
     stateFlowHolder: StateFlowHolder,
     navController: NavController,
     roomHolder: RoomHolder,
+    toastHandler: ToastHandler,
 ) {
     var showDialog by remember { mutableStateOf(true) }
     if(showDialog){
@@ -198,10 +205,10 @@ fun RenderFinishDialog(
                 .background(Color.Black.copy(alpha = .5f))
                 .clickable(
                     indication = null,
-                    interactionSource = remember {MutableInteractionSource() }
+                    interactionSource = remember { MutableInteractionSource() }
                 ) {
-                    // TODO .. if we close dialog onClick we need to ensure regular UI is actively usable again
                     showDialog = false
+                    toastHandler.showToast(context.getString(R.string.tap_screen_for_dialog))
                 },
             contentAlignment = Alignment.Center
         ) {
@@ -263,8 +270,12 @@ fun RenderFinishDialog(
                                     var gotoRoute = ROUTE_GAME // ROUTE_PUZZLES
 
                                     if(nextLevel != null) {
-                                        //gotoRoute += "/${nextLevel.combo}/${nextLevel.world}/${nextLevel.id}"
-                                        gotoRoute += "/${nextLevel.id}"
+                                        // we start here switching from old style navigation
+                                        // ROUTE game/levelId
+                                        // to a more semantic
+                                        // ROUTE game/COMBO/WORLD/NUMBER
+                                        gotoRoute += "/${nextLevel.combo}/${nextLevel.world}/${nextLevel.level}"
+                                        //gotoRoute += "/${nextLevel.id}"
                                     }
 
                                     Log.d("GameScreen", "gotoRoute = '$gotoRoute'")
@@ -295,7 +306,7 @@ fun RenderFinishDialog(
                 .fillMaxSize()
                 .clickable(
                     indication = null,
-                    interactionSource = remember {MutableInteractionSource() }
+                    interactionSource = remember { MutableInteractionSource() }
                 ) {
                     showDialog = true
                 },

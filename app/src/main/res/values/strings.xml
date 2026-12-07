@@ -27,5 +27,6 @@
     <string name="doc_article_errors">Errors</string>
     <string name="doc_article_tactics">Tactics</string>
     <string name="doc_article_solutions">Solutions</string>
+    <string name="tap_screen_for_dialog">tap screen for dialog</string>
 
 </resources>
