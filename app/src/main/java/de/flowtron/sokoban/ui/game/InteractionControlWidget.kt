@@ -1,5 +1,6 @@
 package de.flowtron.sokoban.ui.game
 
+import android.content.res.Configuration
 import android.util.Log
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
@@ -27,6 +28,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,9 +58,14 @@ fun InteractionControlWidget(
 ) {
     val basicCurrentMode by stateFlowHolder.gameToolStateFlow.interactionMode.collectAsStateWithLifecycle()
 
+    val configuration = LocalConfiguration.current
+    val inLandscapeMode = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val transparency = if(inLandscapeMode){ 0.5f } else { 1.0f }
+
     Card(
         modifier = modifier
             .fillMaxWidth()
+            .graphicsLayer(alpha = transparency)
             .padding(horizontal = 8.dp, vertical = 4.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
